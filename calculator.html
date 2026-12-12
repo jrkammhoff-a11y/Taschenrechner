@@ -111,6 +111,7 @@
     let previous = null;
     let operator = null;
     let justEvaluated = false;
+    let awaitingOperand = false;
 
     function updateDisplay() {
       resultEl.textContent = current.replace('.', ',');
@@ -133,6 +134,10 @@
         operator = null;
         justEvaluated = false;
       }
+      if (awaitingOperand) {
+        current = '0';
+        awaitingOperand = false;
+      }
       if (current === '0' && d !== '.') {
         current = d;
       } else {
@@ -143,12 +148,14 @@
     }
 
     function setOperator(op) {
-      if (operator !== null && previous !== null && !justEvaluated) {
-        compute();
+      if (operator !== null && previous !== null && !awaitingOperand && !justEvaluated) {
+        const result = compute();
+        current = result;
       }
       previous = parseFloat(current);
       operator = op;
-      justEvaluated = true;
+      awaitingOperand = true;
+      justEvaluated = false;
       updateDisplay();
     }
 
@@ -180,6 +187,7 @@
       previous = null;
       operator = null;
       justEvaluated = true;
+      awaitingOperand = false;
       resultEl.textContent = String(result).replace('.', ',');
     }
 
@@ -188,11 +196,12 @@
       previous = null;
       operator = null;
       justEvaluated = false;
+      awaitingOperand = false;
       updateDisplay();
     }
 
     function deleteLast() {
-      if (justEvaluated || current === 'Fehler') {
+      if (justEvaluated || awaitingOperand || current === 'Fehler') {
         clearAll();
         return;
       }
@@ -202,6 +211,7 @@
 
     function percent() {
       current = String(parseFloat(current) / 100);
+      awaitingOperand = false;
       updateDisplay();
     }
 
